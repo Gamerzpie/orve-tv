@@ -1,0 +1,6 @@
+{
+  "name": "ORVE TV",
+  "description": "A world of entertainment — Apple TV-inspired Android TV and Mobile streaming app with tuned Media3 playback",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
