@@ -1,0 +1,1177 @@
+# ORVE TV — Final Master Product & Implementation Plan
+
+## 1. Product Vision
+
+Build **ORVE TV**, a premium Android entertainment application inspired by the cinematic browsing experience of Apple TV.
+
+The app must have two distinct experiences:
+
+- **Android TV / Google TV:** Cinematic landscape interface, designed for remote and D-pad navigation.
+- **Android Mobile / Tablets:** Modern touch-first interface, optimized for phones, tablets and foldables.
+
+ORVE TV should combine:
+
+- Movies and TV shows.
+- Provider-based content discovery.
+- Search across multiple providers.
+- Source selection and streaming.
+- Bookmarks and watch progress.
+- Watch history and Continue Watching.
+- Downloads and offline playback.
+- Extensions and custom providers.
+- Responsive Media3 / ExoPlayer playback.
+- Fast playback startup and responsive seeking.
+
+**Core philosophy:** Premium design, genuine functionality, reliable playback and excellent performance.
+
+---
+
+## 2. Workspace Reality and Critical Decisions
+
+The current workspace started from a blank Jetpack Compose Android template, not the original CloudStream source repository.
+
+Therefore:
+
+1. Build ORVE TV as a standalone Android application in the existing workspace.
+2. Do not claim that original CloudStream functionality or extensions are already present.
+3. Recreate the required functionality through a modular architecture.
+4. Investigate the actual CloudStream source code, extension API and compatibility requirements.
+5. Implement a CloudStream compatibility adapter only when it is technically feasible and properly tested.
+6. Never substitute fake functionality for a feature that cannot yet be implemented.
+
+### CloudStream feature-parity requirement
+
+Before implementation, prepare a feature-parity checklist covering the relevant existing CloudStream capabilities, including:
+
+- Provider and extension management.
+- Search and catalogue browsing.
+- Movie and series details.
+- Source selection.
+- Playback and resume.
+- Audio and subtitle selection.
+- Playback speed and seeking.
+- Bookmarks and watch progress.
+- Downloads and offline playback.
+- Chromecast support where feasible.
+- TV and mobile navigation.
+- Tracking integrations where included in the chosen scope.
+
+Classify each item as:
+- Implemented.
+- Partially implemented.
+- Not implemented.
+- Requires upstream compatibility work.
+
+Do not claim full CloudStream compatibility until this checklist has been verified.
+
+Check upstream licensing and attribution requirements before copying or adapting code or distributing derived components.
+
+---
+
+## 3. Branding and Visual Identity
+
+**Application name:** ORVE TV
+
+**Tagline:** A world of entertainment.
+
+Brand personality:
+- Premium.
+- Cinematic.
+- Minimal.
+- Sophisticated.
+- Modern.
+
+The design should feel like a high-quality entertainment platform rather than a generic movie catalogue.
+
+### Visual references
+
+Use these references for design inspiration only:
+
+**Apple TV interface and artwork**
+- [Apple TV sidebar reference](https://ipcdn-web.apple.com/assets/v2/web/6acc7afb-0d3b-4da7-860f-d7c6c2dba5c3)
+- [tvOS 26 cinematic posters](https://www.apple.com/newsroom/videos/2025/autoplay/06/apple-tv-brings-a-beautiful-redesign-and-enhanced-home-entertainment-experience/apple-wwdc25-tvos-26-apple-tv-app-posters-250609/posters/Apple-WWDC25-tvOS-26-Apple-TV-app-posters-250609.jpg.large_2x.jpg)
+- [Apple TV Android application reference](https://www.apple.com/newsroom/images/2025/02/the-apple-tv-app-is-now-available-on-android/article/Apple-TV-app-available-on-Android_big.jpg.large.jpg)
+- [Apple TV mobile search reference](https://help.apple.com/assets/69AB0AB3C85C6D49FE0B3C42/69AB0AB6E5ADCBCEB30098C3/en_GB/49f195ec4f06fbb89f265a2b7891b618.png)
+- [Apple TV library reference](https://ipcdn-web.apple.com/assets/v2/web/81cb8cb8-5dba-416f-bd94-a2a2f42078cd)
+
+These are visual references, not production assets. Create original branding, icons and artwork.
+
+---
+
+## 4. Design System
+
+### Color palette
+
+| Element | Color |
+|---|---|
+| Main background | #08080A |
+| Primary surface | #121216 |
+| Elevated surface | #1A1A20 |
+| Primary accent | #FFFFFF |
+| Primary text | #F5F5F7 |
+| Secondary text | #98989F |
+| Muted text | #63636A |
+| Success | #34C759 |
+| Warning | #FFD60A |
+| Error | #FF453A |
+
+Use crisp white highlights on deep obsidian charcoal.
+
+Avoid:
+- Neon colors.
+- Excessive gradients.
+- Thick borders.
+- Cluttered layouts.
+- Unnecessary nested cards.
+- Excessive animation.
+
+### Typography
+
+- Plus Jakarta Sans: Display headings, hero titles and section headings.
+- Inter: Body text, metadata and controls.
+- Tabular numerals: Playback times and performance metrics.
+
+Bundle fonts locally instead of relying on downloadable fonts at runtime.
+
+### General visual rules
+
+- Edge-to-edge layouts.
+- Correct system and navigation insets.
+- Consistent spacing.
+- Artwork-led layouts.
+- Subtle shadows and elevations.
+- Carefully controlled rounded corners.
+- Smooth, lightweight transitions.
+- Responsive screen layouts.
+
+---
+
+## 5. Android TV Experience
+
+Create a dedicated Android TV interface. Do not simply stretch the mobile UI.
+
+### Floating navigation sidebar
+
+Create a translucent floating sidebar overlaying the left side of the content.
+
+Navigation:
+
+1. Profile.
+2. Home.
+3. Search.
+4. Movies.
+5. TV Shows.
+6. My Library.
+7. Downloads.
+8. Extensions.
+9. Settings.
+
+Design requirements:
+- Profile avatar and name at the top.
+- Rounded white selected-navigation pill.
+- Clean icons and readable labels.
+- Smooth expansion and collapse.
+- Subtle translucent charcoal material.
+- Clear focus state.
+- Main browsing canvas remains cinematic and spacious.
+
+The sidebar must not permanently shrink the main content area.
+
+### TV home screen
+
+**Featured hero carousel**
+
+Display:
+- Large cinematic background artwork.
+- Title.
+- Short description.
+- Release year.
+- Genre.
+- Rating when available.
+- Play button.
+- Details button.
+- Carousel pagination indicators.
+
+**Horizontal content shelves**
+
+- Continue Watching.
+- Trending Movies.
+- Popular TV Shows.
+- Recently Added.
+- Recommended.
+- Animation.
+- Action.
+- Drama.
+- Other provider-backed categories.
+
+Show relevant sections based on available provider data. Do not populate missing categories with fabricated content.
+
+### TV card interactions
+
+- Focused cards scale subtly, approximately 1.04–1.06x.
+- Use lightweight spring animations.
+- Use a crisp focus indicator.
+- Prevent neighboring cards from jumping.
+- Automatically scroll focused items into view.
+- Preserve focus when returning from details.
+
+### TV content details
+
+Include:
+- Cinematic backdrop.
+- Poster artwork.
+- Title and description.
+- Year and runtime.
+- Genre and rating.
+- Play / Resume.
+- Add to Library.
+- Seasons and episodes.
+- Available providers and sources.
+- Related content.
+
+### TV search
+
+Include:
+- D-pad-friendly search keyboard.
+- Search suggestions.
+- Search history.
+- Category filters.
+- Provider-separated results.
+- Clear loading, empty and error states.
+
+---
+
+## 6. Android Mobile Experience
+
+Mobile must be an independent touch-first layout.
+
+### Bottom navigation
+
+Five main tabs:
+
+1. Home.
+2. Search.
+3. Library.
+4. Downloads.
+5. More.
+
+The More section contains:
+- Movies.
+- TV Shows.
+- Extensions.
+- Settings.
+
+Use a floating or docked translucent bottom navigation bar.
+
+Minimum touch target: 48dp.
+
+### Mobile home
+
+Include:
+- Featured hero.
+- Continue Watching.
+- Trending Movies.
+- Popular TV Shows.
+- Recently Added.
+- Recommended.
+- Additional available provider categories.
+
+Use horizontal poster shelves with vertical scrolling.
+
+### Mobile browsing
+
+- Responsive poster grids.
+- Two or more columns according to screen size.
+- Proper tablet and foldable support.
+- Lightweight crossfade transitions.
+- Artwork placeholders.
+- Efficient image loading.
+- No unnecessary UI clutter.
+
+### Mobile details screen
+
+Include:
+- Cinematic backdrop.
+- Poster.
+- Title and metadata.
+- Description.
+- Play / Resume.
+- Bookmark.
+- Season and episode selection.
+- Provider and source selection.
+- Related content.
+
+### Mobile search
+
+Include:
+- Search field.
+- Suggestions.
+- Search history.
+- Category filters.
+- Provider-separated results.
+- Clear and retry actions.
+
+---
+
+## 7. Shared Application Screens
+
+Both interfaces must use shared data, business logic and persistence.
+
+### Home
+Personalized discovery and Continue Watching.
+
+### Movies
+Movie catalogue, genres, categories and provider filters.
+
+### TV Shows
+Series catalogue, seasons and episodes.
+
+### Search
+Search across registered providers and group results by provider.
+
+### Details
+Metadata, playback options, source selection and episode information.
+
+### Library
+
+Provide separate sections for:
+- Bookmarks.
+- Currently Watching.
+- Watched.
+- Continue Watching.
+- Watch History.
+
+### Downloads
+
+Provide:
+- Active downloads.
+- Queued downloads.
+- Completed downloads.
+- Failed downloads.
+- Pause and resume.
+- Retry.
+- Delete.
+- Storage usage.
+
+### Extensions
+
+Provide:
+- Installed providers.
+- Enable and disable providers.
+- Provider information.
+- Provider errors.
+- Add supported providers.
+- Add custom direct stream URLs.
+- Refresh and retry.
+
+### Settings
+
+Organize settings into:
+- Appearance.
+- Navigation and Layout.
+- Playback.
+- Playback Engine.
+- Cache and Storage.
+- Downloads.
+- Extensions.
+- About.
+
+---
+
+## 8. Provider and Extension Architecture
+
+Provider architecture is a core feature, not an optional future screen.
+
+### Native provider interface
+
+Create a provider contract supporting:
+
+- Provider ID.
+- Display name.
+- Version.
+- Description.
+- Supported content categories.
+- Catalogue browsing.
+- Search.
+- Content details.
+- Seasons and episodes.
+- Stream extraction.
+- Source metadata.
+- Required request headers.
+- User-agent and referer where necessary.
+- Provider state and error reporting.
+
+### Provider registry
+
+Implement:
+- Provider registration.
+- Provider discovery.
+- Provider enable/disable.
+- Provider health and state.
+- Independent provider error handling.
+- Timeout support.
+- Cancellation.
+- Source grouping.
+
+One failing provider must not crash the entire application.
+
+### Three provider layers
+
+**Layer A — Native providers**
+
+Providers implemented directly using ORVE TV's API.
+
+**Layer B — Custom user sources**
+
+Allow users to add supported HLS, DASH and MP4 URLs, with any necessary request headers.
+
+**Layer C — CloudStream compatibility adapter**
+
+Investigate the upstream CloudStream extension API and implement compatibility only where feasible.
+
+Do not assume that every existing extension can run inside ORVE TV.
+
+Do not execute arbitrary downloaded provider code without a clear trust, permission and security model.
+
+If genuine compatibility needs substantial additional engineering, document it separately instead of pretending it works.
+
+### Stream source model
+
+Each source should support:
+- Provider name.
+- Source label.
+- Resolution when available.
+- Format.
+- Language when known.
+- Live or VOD status.
+- URL.
+- Optional request headers.
+
+Never display credentials in logs or diagnostics.
+
+### Source selection
+
+When multiple sources are available, show a proper source-selection sheet.
+
+Allow manual selection and graceful switching to an alternate source if playback fails.
+
+Do not assume the first source is always the best.
+
+### Real content requirement
+
+Use actual provider-backed results.
+
+Public demonstration streams may be used to test playback, but identify them as demonstrations.
+
+Do not represent fabricated movies or streams as real availability.
+
+Use only content and sources that are legally authorized for the intended use.
+
+---
+
+## 9. Media3 Playback Engine
+
+Use AndroidX Media3 / ExoPlayer.
+
+Choose compatible stable Media3 versions and use the same version across all Media3 modules. Inspect the existing version catalog before changing dependencies.
+
+Support:
+- HLS / M3U8.
+- DASH.
+- Progressive MP4.
+- Other formats supported by Media3 where practical.
+
+Keep the playback engine independent from the browsing UI.
+
+### Playback initialization
+
+Implement a shared playback engine factory responsible for:
+- Reusable network clients.
+- Request headers.
+- Data-source creation.
+- Cache configuration.
+- LoadControl profiles.
+- Player lifecycle.
+- Playback diagnostics.
+
+Avoid creating multiple unnecessary player instances.
+
+Do not perform extraction, file I/O or network operations on the main thread.
+
+### Preserve source request behavior
+
+Preserve all required:
+- Cookies.
+- Referer.
+- User-agent.
+- Authorization headers.
+- Redirect behavior.
+- HTTP range requests.
+
+Do not expose sensitive credentials in diagnostic logs.
+
+### Startup optimization
+
+Investigate playback startup as separate measurable stages:
+
+1. User selects Play.
+2. Provider resolution begins.
+3. Source extraction finishes.
+4. Player initialization.
+5. Media preparation.
+6. Initial media data arrives.
+7. Player reaches READY.
+8. First video frame renders.
+
+Use monotonic timestamps.
+
+Measure these stages individually. Do not claim playback is faster unless benchmarks demonstrate improvement.
+
+Separate provider resolution time from actual Media3 buffering and rendering time.
+
+### Buffer profiles
+
+Provide:
+
+**Balanced**
+- Default profile.
+- Sensible startup behavior.
+- Controlled memory usage.
+
+**Low Memory**
+- Designed for low-memory Android TV boxes and older devices.
+- Smaller buffering and allocation targets.
+
+**Fast Start**
+- Lower initial buffering target where supported.
+- Must be tested for rebuffering and stability.
+
+Do not blindly hardcode aggressive initial or rebuffer durations.
+
+Tune buffering based on actual measurements, stream type and device memory.
+
+---
+
+## 10. Cache Architecture
+
+Implement controlled caching.
+
+### Streaming cache
+
+Use a single application-managed `SimpleCache` instance for its dedicated cache directory.
+
+Requirements:
+- LRU eviction.
+- Configurable storage limit.
+- Database-backed cache index.
+- Correct lifecycle and release.
+- Safe cache clearing.
+- No duplicate instances for the same directory.
+
+Suggested initial streaming-cache limit: 256 MB, configurable.
+
+### Live streams
+
+Bypass disk caching for live streams by default when caching would increase latency or create unnecessary storage use.
+
+Do not assume all live streams behave identically.
+
+### Offline downloads
+
+Keep permanent downloads separate from temporary streaming cache.
+
+Do not let routine streaming-cache eviction remove a completed offline download.
+
+Never delete the entire downloads directory when the user clears playback cache.
+
+Do not invent a read-only fallback for cache contention. Prevent contention through correct ownership and lifecycle management.
+
+---
+
+## 11. Fast Seeking and Scrubbing
+
+The user's specific playback problem is that skipping forward or backward by 10 seconds can cause a noticeable delay before playback resumes.
+
+Treat this as a major optimization target.
+
+### 10-second skip
+
+Implement:
+- Configurable forward and backward skip increments.
+- Rapid repeated skip handling.
+- Coalescing of repeated seek requests.
+- Seek-to-resume latency tracking.
+- Correct position updates.
+- Protection against overlapping seek operations.
+
+### Seek accuracy modes
+
+Investigate Media3:
+- EXACT.
+- CLOSEST_SYNC.
+- PREVIOUS_SYNC.
+- NEXT_SYNC.
+
+Provide a normal accuracy mode and an optional fast-keyframe mode.
+
+Use keyframe-based seeking only when it produces a measurable improvement and acceptable accuracy.
+
+Restore the user's default seek behavior after temporary fast-seek operations.
+
+Do not sacrifice accuracy permanently.
+
+Test with:
+- Long-GOP streams.
+- Short-GOP streams.
+- HLS.
+- DASH.
+- Progressive MP4.
+- Local files.
+
+### Timeline scrubbing
+
+Use Media3's supported scrubbing mode where available in the selected library version.
+
+Important:
+- Enable it only while the user is actively dragging the timeline.
+- Disable it on release or cancellation.
+- Handle playback restoration correctly.
+- Do not keep scrubbing mode enabled during normal playback.
+- Do not invent a fixed 2dp-equivalent seek tolerance.
+
+Scrubbing mode is a temporary optimization, not a replacement for ordinary seeking.
+
+---
+
+## 12. Playback Controls and Compatibility
+
+Keep the playback interface clean and minimal.
+
+Do not waste the redesign scope on changing the player's appearance. Concentrate on engine performance and functionality.
+
+Where a player HUD is required in the standalone workspace, implement only the necessary functional controls.
+
+Support:
+- Play / Pause.
+- Forward and backward skipping.
+- Timeline.
+- Audio track selection.
+- Subtitle selection.
+- Playback speed.
+- Fullscreen.
+- Orientation handling.
+- Resume playback.
+- Proper player lifecycle.
+- Playback recovery.
+- External subtitle loading where supported.
+- Chromecast support where feasible.
+
+Use hardware decoding by default.
+
+Do not force software decoding globally.
+
+Handle decoder failures and fallback behavior safely.
+
+---
+
+## 13. Download Manager
+
+Build a genuine download manager.
+
+Use the appropriate Media3 offline download facilities for supported formats, including:
+- DownloadService.
+- DownloadManager.
+- DownloadIndex.
+
+Support:
+- Real downloads.
+- Download queue.
+- Progress reporting.
+- Pause and resume.
+- Retry.
+- Cancellation.
+- Persistent state.
+- Background download handling where supported.
+- Completed download library.
+- Offline playback.
+- Storage usage and deletion.
+
+Use a separate persistent download storage area.
+
+Handle Android background execution and notification requirements for the selected SDK.
+
+Do not claim every live stream or protected source is downloadable.
+
+Respect provider permissions and source restrictions.
+
+---
+
+## 14. Persistence and Local Data
+
+No sign-in or cloud backend is required for the initial version.
+
+Use Room for:
+- Bookmarks.
+- Watch progress.
+- Watched status.
+- Watch history.
+- Search history.
+- Download records.
+- Custom streams.
+- Relevant provider metadata.
+
+Use DataStore for:
+- Layout mode.
+- Theme settings.
+- Buffer profile.
+- Seek preference.
+- Cache size.
+- Decoder preference.
+- Profile display name.
+- Other application settings.
+
+Use proper database migrations.
+
+Preserve user data when the app is updated.
+
+---
+
+## 15. Performance and Low-End Device Support
+
+Performance is a core requirement.
+
+Optimize for:
+- Older Android phones.
+- Low-memory Android TV devices.
+- Integrated graphics.
+- Slow storage.
+- Unstable internet connections.
+
+Requirements:
+- Lazy lists and grids.
+- Efficient image loading.
+- Appropriate image resolution.
+- Image caching.
+- Avoid unnecessary recompositions.
+- Controlled memory allocations.
+- Proper coroutine cancellation.
+- Reusable HTTP clients.
+- Correct player lifecycle.
+- No blocking main-thread work.
+- No unnecessary background processing.
+
+Use Coil with appropriate image sizes and cache policies.
+
+Provide gradient or artwork fallbacks if images fail.
+
+Do not load full-resolution backdrops into tiny poster thumbnails.
+
+---
+
+## 16. Playback Diagnostics
+
+Add:
+
+Settings → Playback Engine → Diagnostics
+
+Display:
+- Provider resolution duration.
+- Extraction duration.
+- Player initialization duration.
+- Prepare duration.
+- Initial buffering duration.
+- READY duration.
+- First-frame duration.
+- Seek-to-resume duration.
+- Rebuffer count.
+- Total rebuffer duration.
+- Cache usage.
+- Stream format.
+- Current buffer profile.
+
+Use `SystemClock.elapsedRealtime()` or another appropriate monotonic clock.
+
+Never record:
+- Full stream URLs.
+- Authorization headers.
+- Cookies.
+- Tokens.
+- Private provider credentials.
+
+Allow the user to clear diagnostics.
+
+Diagnostics must show actual recorded measurements rather than fabricated performance numbers.
+
+---
+
+## 17. Error Handling
+
+Create consistent error states.
+
+Handle:
+- Provider unavailable.
+- Search failure.
+- No available sources.
+- Invalid stream.
+- Player preparation failure.
+- Network disconnection.
+- Unsupported format.
+- Download failure.
+- Insufficient storage.
+- Subtitle loading failure.
+
+Provide useful recovery actions:
+- Retry.
+- Select another source.
+- Switch provider.
+- Return to details.
+- Check network.
+
+Use bounded retries for temporary errors only.
+
+Do not continuously retry permanent errors such as authorization failures or missing resources.
+
+Never create endless retry loops.
+
+---
+
+## 18. Architecture and Technical Foundation
+
+Use:
+- Kotlin.
+- Jetpack Compose.
+- Material 3 where appropriate.
+- Coroutines.
+- StateFlow.
+- ViewModels.
+- Room.
+- DataStore.
+- AndroidX Media3.
+- Coil.
+- Dependency injection where useful.
+
+Suggested logical package organization:
+
+- app
+- core
+- core/designsystem
+- core/database
+- core/datastore
+- core/network
+- core/media
+- core/model
+- core/common
+- data
+- data/catalog
+- data/library
+- data/downloads
+- providers
+- providers/api
+- providers/native
+- providers/custom
+- providers/cloudstream
+- feature/home
+- feature/search
+- feature/movies
+- feature/tvshows
+- feature/details
+- feature/library
+- feature/downloads
+- feature/extensions
+- feature/settings
+- feature/player
+
+Keep business logic outside Composables.
+
+Use unidirectional data flow.
+
+Do not create unnecessary modules or abstractions just to make the architecture appear complicated.
+
+Inspect the existing Gradle configuration, version catalog, SDK settings and dependencies before making changes.
+
+---
+
+## 19. Layout Detection and Switching
+
+Support:
+
+- AUTO.
+- TV.
+- MOBILE.
+
+Automatically choose the appropriate layout using Android TV device features and current window configuration.
+
+Do not rely solely on screen width to identify a TV.
+
+Provide a manual layout switcher in Settings for previewing and testing both experiences.
+
+Requirements:
+- Preserve the current destination.
+- Preserve relevant screen state.
+- Keep provider and library data shared.
+- Avoid restarting playback when switching layouts.
+- Support phones, tablets, foldables and Android TV.
+
+---
+
+## 20. Accessibility and Remote Support
+
+### Android TV
+- Full D-pad navigation.
+- Predictable focus restoration.
+- Correct Back behavior.
+- Clearly visible focus states.
+- Readable text at viewing distance.
+- No essential hover-only actions.
+
+### Mobile
+- Proper touch targets.
+- Screen-reader descriptions.
+- Appropriate contrast.
+- Scalable text where practical.
+- Accessible action labels.
+
+---
+
+## 21. Security and Privacy
+
+- Do not request unnecessary permissions.
+- Do not introduce a login requirement.
+- Do not collect private provider credentials in logs.
+- Avoid unnecessary analytics and tracking.
+- Use HTTPS for remote resources when available.
+- Validate custom stream inputs.
+- Treat downloaded extensions and provider packages as untrusted until their security model is established.
+- Keep user-added credentials protected.
+- Do not expose local files or download paths unnecessarily.
+
+---
+
+## 22. Testing and Quality Assurance
+
+### UI tests
+
+Test:
+- TV sidebar.
+- D-pad focus.
+- Back navigation.
+- Mobile bottom navigation.
+- Search.
+- Content details.
+- Library.
+- Downloads.
+- Settings.
+- Layout switching.
+
+### Provider tests
+
+Test:
+- Registration.
+- Provider discovery.
+- Search.
+- Catalogue loading.
+- Source extraction.
+- Invalid responses.
+- Timeouts.
+- Cancellation.
+- Failure isolation.
+
+### Playback tests
+
+Test real, legally usable streams in:
+- HLS.
+- DASH.
+- MP4.
+
+Verify:
+- Initial playback.
+- Repeated 10-second skips.
+- Timeline scrubbing.
+- Buffering behavior.
+- Audio selection.
+- Subtitle selection.
+- Playback speed.
+- Network interruptions.
+- Live streams.
+- Local files.
+- Offline downloads.
+
+### Device tests
+
+Test on:
+- Android phone.
+- Android tablet.
+- Android TV / Google TV.
+- Low-memory device where available.
+
+### Build verification
+
+- Compile the project.
+- Resolve build errors.
+- Run unit tests.
+- Run UI tests where possible.
+- Verify app launch.
+- Check crashes.
+- Inspect logs for leaked credentials.
+- Check performance on constrained hardware.
+
+Never claim that a test passed unless it was actually executed.
+
+---
+
+## 23. Implementation Phases
+
+### Phase 0 — Workspace and Compatibility Audit
+
+Inspect the existing project and confirm:
+- Gradle structure.
+- Version catalog.
+- Existing dependencies.
+- Minimum and target SDK.
+- App entry point.
+- Resources.
+- Current project architecture.
+
+Then inspect the upstream CloudStream repository and its extension API.
+
+Deliver a feature-parity matrix and a compatibility feasibility report.
+
+Do not begin by pretending the original CloudStream implementation is already present.
+
+### Phase 1 — Foundation
+
+Implement:
+- Application architecture.
+- Navigation.
+- Theme.
+- Design system.
+- Models.
+- Database.
+- DataStore.
+- Shared state management.
+
+Build and verify the project.
+
+### Phase 2 — Android TV
+
+Implement the complete TV browsing experience.
+
+Test D-pad focus, navigation and remote Back behavior.
+
+### Phase 3 — Android Mobile
+
+Implement the separate mobile experience.
+
+Test phones, tablets and responsive layouts.
+
+### Phase 4 — Providers and Catalogue
+
+Implement:
+- Native provider API.
+- Provider registry.
+- Search.
+- Catalogue.
+- Details.
+- Stream extraction.
+- Custom user sources.
+
+Investigate CloudStream compatibility and report any limitations.
+
+### Phase 5 — Media3 Playback
+
+Implement the shared playback engine.
+
+Verify real streams and the necessary player controls.
+
+### Phase 6 — Playback Optimization
+
+Implement:
+- Startup instrumentation.
+- Buffer profiles.
+- Cache architecture.
+- Fast seeking.
+- Scrubbing.
+- Diagnostics.
+
+Benchmark actual performance before and after optimization.
+
+### Phase 7 — Library and Downloads
+
+Complete:
+- Bookmarks.
+- Watch progress.
+- Watched history.
+- Download manager.
+- Offline playback.
+
+### Phase 8 — Settings and Polish
+
+Complete settings, error states, accessibility, motion and responsive behavior.
+
+### Phase 9 — Validation
+
+Run builds and tests, fix problems and prepare a final implementation report.
+
+Do not mark incomplete work as finished.
+
+---
+
+## 24. Final Acceptance Criteria
+
+ORVE TV is ready only when:
+
+- Both Android TV and Mobile experiences work.
+- Navigation and focus behavior are functional.
+- Catalogue and provider integration return real data.
+- Search works across registered providers.
+- Details and source selection work.
+- HLS, DASH and MP4 playback are tested.
+- 10-second skipping is responsive and measured.
+- Timeline scrubbing behaves correctly.
+- Playback diagnostics show real measurements.
+- Bookmarks and watch progress persist.
+- Downloads work for supported sources.
+- Offline playback works.
+- Settings actually change application behavior.
+- CloudStream compatibility claims are backed by tests.
+- The application builds successfully.
+- No critical crashes remain.
+
+## 25. Non-Negotiable Development Rules
+
+1. Do not create a beautiful static prototype and call it a completed application.
+2. Do not replace real functionality with mock data or fake buttons.
+3. Do not claim CloudStream extension compatibility without testing.
+4. Do not remove important requested functionality.
+5. Do not unnecessarily redesign the playback HUD.
+6. Do not sacrifice seeking accuracy for speed without a tested user-selectable trade-off.
+7. Do not maximize buffering at the expense of low-memory devices.
+8. Do not allow cache clearing to delete permanent downloads.
+9. Do not expose private URLs, cookies, headers or tokens.
+10. Do not introduce unnecessary paid APIs or cloud services.
+11. Do not require account registration in the initial version.
+12. Do not silently change the existing project configuration.
+13. Do not ignore build errors.
+14. Do not use Apple's copyrighted artwork or logos as production assets.
+15. Do not mark unfinished work as complete.
+16. Do not claim performance improvements without measurements.
+
+## 26. Final Deliverable
+
+Deliver a fully functional ORVE TV Android application, not just UI mockups.
+
+At completion, provide a report containing:
+
+- Implemented features.
+- Screens completed.
+- Working native providers.
+- CloudStream compatibility status.
+- Supported stream formats.
+- Playback optimization results.
+- Download functionality.
+- Tested devices.
+- Build and test results.
+- Known limitations.
+- Remaining bugs.
+
+**Final instruction:** Prioritize functionality, real provider integration, playback reliability, performance and visual quality equally. Build in verified phases, maintain a working build throughout development, and clearly report anything that could not be implemented.
